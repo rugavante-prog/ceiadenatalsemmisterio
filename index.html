@@ -50,7 +50,12 @@ h2{font-size:24px;color:var(--fg)}
 .btn:active{transform:scale(.98)}
 .note{max-width:320px;font-size:12px;color:var(--muted-fg)}
 .dark .note{color:rgba(251,244,230,.75)}
-.group{margin-top:48px}.group:first-of-type{margin-top:32px}
+.tabhint{margin-top:22px;font-size:14px;font-weight:700;color:var(--primary)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:4px 20px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;scroll-snap-align:center;border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:11px 16px;font:700 14px var(--sans);cursor:pointer;box-shadow:var(--shadow-soft);white-space:nowrap}
+.tab.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.group{margin-top:22px}.group[hidden]{display:none}
 .group h3{font-size:20px}
 .group p{margin-top:4px;font-size:14px;color:var(--muted-fg)}
 .car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:20px -20px 0;padding:0 20px 12px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -119,6 +124,7 @@ footer{background:var(--navy);color:rgba(251,244,230,.75);text-align:center;font
   h1{font-size:34px}h2{font-size:30px}
   .lead{font-size:18px}.list li,.num li,.kcard ul,.bcard p,blockquote,details p{font-size:16px}
   .timer b{font-size:48px}
+  .tabs{flex-wrap:wrap;justify-content:center;margin:12px 0 0;padding:4px 0 10px}
 }
 </style>
 <script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script>
@@ -345,9 +351,10 @@ var K=[["🎄", "Ceias Tradicionais — o Natal de sempre, do jeitinho que a fam
 var B=[["Calculadora de Comida por Pessoa", "de R$47 por GRÁTIS", 1, "Saiba quanto comprar de cada prato pra ninguém passar vontade e nada sobrar."], ["Lista de Compras da Ceia", "de R$37 por GRÁTIS", 2, "Pronta pra levar no mercado, pra cada cardápio."], ["Cronograma da Ceia", "de R$37 por GRÁTIS", 3, "O que fazer 3 dias antes, na véspera e no dia, pra não passar o Natal na cozinha."], ["Cardápios de Ano Novo", "de R$27 por GRÁTIS", 4, "20 combinações prontas pro Réveillon."]];
 function e(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
-var h="";G.forEach(function(g,gi){h+='<div class="group"><h3>'+g[0]+' '+e(g[1])+'</h3><p>'+e(g[2])+'</p><div class="car" id="c'+gi+'">';g[3].forEach(function(m){var n=String(m[0]).padStart(2,"0"),src='img/mapas/mapa-'+n+'.webp';h+='<div class="slide"><img class="mimg" data-ph="'+src+'" src="'+src+'" width="1600" height="1131" alt="'+e(m[1])+'" loading="lazy" decoding="async"><p>'+e(m[1])+'</p>'+(m[2]?'<p class="d">'+e(m[2])+'</p>':'')+'</div>'});h+='</div><div class="arrows"><button type="button" data-c="c'+gi+'" data-d="-1" aria-label="Anterior">‹</button><button type="button" data-c="c'+gi+'" data-d="1" aria-label="Próximo">›</button></div></div>'});
+var h='<p class="tabhint">Toque no tipo de Natal 👇</p><div class="tabs" role="tablist">';G.forEach(function(g,gi){h+='<button type="button" class="tab'+(gi?'':' on')+'" data-t="'+gi+'" role="tab">'+g[0]+' '+e(g[1])+'</button>'});h+='</div>';
+G.forEach(function(g,gi){h+='<div class="group" data-g="'+gi+'"'+(gi?' hidden':'')+'><h3>'+g[0]+' '+e(g[1])+'</h3><p>'+e(g[2])+'</p><div class="car" id="c'+gi+'">';g[3].forEach(function(m){var n=String(m[0]).padStart(2,"0"),src='img/mapas/mapa-'+n+'.webp';h+='<div class="slide"><img class="mimg" data-ph="'+src+'" src="'+src+'" width="1600" height="1131" alt="'+e(m[1])+'" loading="lazy" decoding="async"><p>'+e(m[1])+'</p>'+(m[2]?'<p class="d">'+e(m[2])+'</p>':'')+'</div>'});h+='</div><div class="arrows"><button type="button" data-c="c'+gi+'" data-d="-1" aria-label="Anterior">‹</button><button type="button" data-c="c'+gi+'" data-d="1" aria-label="Próximo">›</button></div></div>'});
 document.getElementById("groups").innerHTML=h;
-document.getElementById("groups").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var c=document.getElementById(b.dataset.c),s=c.firstElementChild,d=+b.dataset.d;if(!s)return;var max=c.scrollWidth-c.clientWidth,step=s.offsetWidth+16;if(d>0&&c.scrollLeft>=max-4){c.scrollTo({left:0,behavior:"smooth"});return}if(d<0&&c.scrollLeft<=4){c.scrollTo({left:max,behavior:"smooth"});return}c.scrollTo({left:Math.max(0,Math.min(max,c.scrollLeft+step*d)),behavior:"smooth"})});
+document.getElementById("groups").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;if(b.dataset.t!=null){var t=b.dataset.t;document.querySelectorAll("#groups .tab").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll("#groups .group").forEach(function(x){x.hidden=x.dataset.g!==t;if(!x.hidden){var c=x.querySelector(".car");c.scrollLeft=0}});b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});return}var c=document.getElementById(b.dataset.c),s=c.firstElementChild,d=+b.dataset.d;if(!s)return;var max=c.scrollWidth-c.clientWidth,step=s.offsetWidth+16;if(d>0&&c.scrollLeft>=max-4){c.scrollTo({left:0,behavior:"smooth"});return}if(d<0&&c.scrollLeft<=4){c.scrollTo({left:max,behavior:"smooth"});return}c.scrollTo({left:Math.max(0,Math.min(max,c.scrollLeft+step*d)),behavior:"smooth"})});
 
 h="";K.forEach(function(k){h+='<div class="kcard"><h3>'+k[0]+' '+e(k[1])+'</h3>'+(k[2]?'<span class="q">'+e(k[2])+'</span>':'')+'<ul>';k[3].forEach(function(t){h+='<li>'+e(t)+'</li>'});if(k[4])h+='<li class="more">E muito mais</li>';h+='</ul></div>'});
 document.getElementById("kit").innerHTML=h;
